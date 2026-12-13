@@ -1,30 +1,32 @@
-export function validateOrderForm(formData) {
+export function validateOrderForm(formData, hasItems = false) {
   const errors = {};
-
   const name = formData.name.trim();
   const email = formData.email.trim();
   const phone = formData.phone.trim();
   const comment = formData.comment.trim();
 
-  if (name.length < 2) {
-    errors.name = 'Введите имя не короче 2 символов.';
+  if (name.length < 2 || !/^[A-Za-zА-Яа-яЁё][A-Za-zА-Яа-яЁё\s'’-]+$/.test(name)) {
+    errors.name = 'Введите имя из букв, не короче 2 символов.';
   }
 
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailPattern.test(email)) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errors.email = 'Введите корректный e-mail.';
   }
 
-  const phonePattern = /^[0-9+\-()\s]+$/;
+  if (!/^(?:\+7|7|8)\s*(?:\(\d{3}\)|\d{3})[\s-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}$/.test(phone)) {
+    errors.phone = 'Введите телефон в формате +7 (900) 000-00-00.';
+  }
 
-  if (phone.length < 6 || !phonePattern.test(phone)) {
-    errors.phone = 'Введите корректный номер телефона.';
+  if (hasItems && formData.address.trim().length < 5) {
+    errors.address = 'Укажите адрес доставки не короче 5 символов.';
   }
 
   if (comment.length > 0 && comment.length < 10) {
     errors.comment = 'Комментарий должен содержать не менее 10 символов или быть пустым.';
   }
+
+  if (comment.length > 500) errors.comment = 'Не более 500 символов.';
+  if (!formData.agreement) errors.agreement = 'Подтвердите согласие на обработку данных.';
 
   return errors;
 }

@@ -1,135 +1,88 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Alert, Button, Checkbox, FormControlLabel, Pagination, Stack, Typography } from '@mui/material';
 import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
+import ShopStatus from '../components/ShopStatus';
+import NotFoundPage from './NotFoundPage';
 import { getPreparedProducts } from '../utils/productUtils';
-import { getProducts } from '../api/productsApi';
-import { Alert, Box, Button, CircularProgress, Typography } from '@mui/material';
+import { useShop } from '../context/ShopContext';
+import { categories } from '../data/categories';
 
-const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count';
+const PAGE_SIZE = 6;
 
-function CatalogPage() {
+function CatalogPage({ favoritesOnly = false }) {
+  const { categoryId } = useParams();
+  const navigate = useNavigate();
+  const { products, isLoading, error, favorites, addToCart } = useShop();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [favoriteCategory, setFavoriteCategory] = useState('all');
   const [sortType, setSortType] = useState('default');
-  const [products, setProducts] = useState([]);
-const [isLoading, setIsLoading] = useState(true);
-const [error, setError] = useState('');
-const [reloadKey, setReloadKey] = useState(0);
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
+  const [page, setPage] = useState(1);
+  const category = categories.find((item) => item.id === categoryId);
 
-  const [addedCount, setAddedCount] = useState(() => {
-    const savedCount = localStorage.getItem(ADDED_COUNT_STORAGE_KEY);
+  if (categoryId && !category) return <NotFoundPage />;
+  if (isLoading || error) return <main className="app-main"><ShopStatus /></main>;
 
-    if (!savedCount) {
-      return 0;
+  const prepared = getPreparedProducts(products, searchQuery, favoritesOnly ? favoriteCategory : category ? category.title : 'all', sortType);
+  const visibleProducts = prepared.filter((product) =>
+    (!favoritesOnly || favorites.includes(product.id)) && (!onlyAvailable || product.isAvailable));
+  const pageCount = Math.max(1, Math.ceil(visibleProducts.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageProducts = visibleProducts.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const title = favoritesOnly ? 'Избранное' : category ? category.title : 'Каталог товаров';
+
+  function handleCategoryChange(value) {
+    setPage(1);
+    if (favoritesOnly) {
+      setFavoriteCategory(value);
+      return;
     }
-
-    return Number(savedCount) || 0;
-  });
-
-  const visibleProducts = getPreparedProducts(
-  products,
-  searchQuery,
-  selectedCategory,
-  sortType
-);
-
-
-  function handleAddToCart(product) {
-    console.log(`Товар добавлен: ${product.title}`);
-    setAddedCount((prevCount) => prevCount + 1);
-  }
-  useEffect(() => {
-  localStorage.setItem(ADDED_COUNT_STORAGE_KEY, String(addedCount));
-}, [addedCount]);
-useEffect(() => {
-  const controller = new AbortController();
-
-  async function loadProducts() {
-    try {
-      setIsLoading(true);
-      setError('');
-
-      const loadedProducts = await getProducts({
-        signal: controller.signal
-      });
-
-      setProducts(loadedProducts);
-    } catch (err) {
-      if (err.name === 'AbortError') {
-        return;
-      }
-
-      setError(err.message || 'Не удалось загрузить товары.');
-    }
-
-    setIsLoading(false);
+    const next = categories.find((item) => item.title === value);
+    navigate(next ? '/category/' + next.id : '/catalog');
   }
 
-  loadProducts();
-
-  return () => {
-    controller.abort();
-  };
-}, [reloadKey]);
-function handleRetry() {
-  setReloadKey((prevKey) => prevKey + 1);
-}
-if (isLoading) {
   return (
     <main className="app-main">
-      <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
-        <CircularProgress />
-        <Typography sx={{ mt: 2 }}>Загрузка товаров...</Typography>
-      </Box>
-    </main>
-  );
-}
-
-
-if (error) {
-  return (
-    <main className="app-main">
-      <Box sx={{ display: 'grid', gap: 2 }}>
-        <Alert severity="error">
-          Не удалось загрузить каталог: {error}
-        </Alert>
-
-        <Button variant="contained" type="button" onClick={handleRetry}>
-          Попробовать снова
-        </Button>
-      </Box>
-    </main>
-  );
-}
-
-
-  return (
-    <main className="app-main">
-      <section className="catalog-page">
-        <div className="catalog-page__header">
-          <h2>Каталог товаров</h2>
-          <p>
-            Найдено товаров: <strong>{visibleProducts.length}</strong>
-          </p>
-          <p>
-            Добавлено товаров: <strong>{addedCount}</strong>
-          </p>
-        </div>
-
+      <Stack spacing={3}>
+        <Typography variant="h4" component="h2">{title}</Typography>
+        <Typography aria-live="polite">Найдено товаров — {visibleProducts.length}</Typography>
+        {!favoritesOnly && (
+          <Stack component="nav" direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }} aria-label="Категории товаров">
+            <Button component={Link} to="/catalog" variant={!category ? 'contained' : 'outlined'}>Все товары</Button>
+            {categories.map((item) => (
+              <Button key={item.id} component={Link} to={'/category/' + item.id}
+                variant={item.id === categoryId ? 'contained' : 'outlined'}>{item.title}</Button>
+            ))}
+          </Stack>
+        )}
         <CatalogControls
           searchQuery={searchQuery}
-          selectedCategory={selectedCategory}
+          selectedCategory={favoritesOnly ? favoriteCategory : category ? category.title : 'all'}
           sortType={sortType}
-          onSearchChange={setSearchQuery}
-          onCategoryChange={setSelectedCategory}
-          onSortChange={setSortType}
+          onSearchChange={(value) => { setSearchQuery(value); setPage(1); }}
+          onCategoryChange={handleCategoryChange}
+          onSortChange={(value) => { setSortType(value); setPage(1); }}
         />
-
-        <ProductList
-          products={visibleProducts}
-          onAddToCart={handleAddToCart}
-        />
-      </section>
+        <FormControlLabel label="Только в наличии"
+          control={<Checkbox checked={onlyAvailable} onChange={(event) => {
+            setOnlyAvailable(event.target.checked);
+            setPage(1);
+          }} />} />
+        {favoritesOnly && favorites.length === 0 && (
+          <Alert severity="info">Нажмите «В избранное» на карточке товара, чтобы сохранить его здесь.</Alert>
+        )}
+        <ProductList products={pageProducts} onAddToCart={addToCart} />
+        {pageCount > 1 && (
+          <Pagination count={pageCount} page={currentPage} color="primary" size="small"
+            aria-label="Страницы каталога"
+            onChange={(event, value) => {
+              setPage(value);
+              document.querySelector('main h2')?.scrollIntoView({ block: 'start' });
+            }} />
+        )}
+      </Stack>
     </main>
   );
 }

@@ -11,7 +11,16 @@ async function requestJson(url, options = {}) {
 }
 
 export async function getProducts(options = {}) {
-  return requestJson(PRODUCTS_URL, options);
+  const products = await requestJson(PRODUCTS_URL, options);
+  if (!Array.isArray(products) || !products.every((product) =>
+    product && Number.isInteger(product.id) && typeof product.title === 'string'
+    && typeof product.category === 'string' && Number.isFinite(product.price)
+    && product.price >= 0 && typeof product.isAvailable === 'boolean'
+    && (product.rating === undefined || (Number.isFinite(product.rating)
+      && product.rating >= 0 && product.rating <= 5)))) {
+    throw new Error('Неверный формат каталога.');
+  }
+  return products;
 }
 
 export async function getProductById(productId, options = {}) {
