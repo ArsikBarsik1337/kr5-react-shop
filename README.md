@@ -90,6 +90,7 @@ kr5-react-shop/
 │   ├── components/
 │   │   ├── CartSummary.jsx
 │   │   ├── CatalogControls.jsx
+│   │   ├── Footer.jsx
 │   │   ├── FormField.jsx
 │   │   ├── Header.jsx
 │   │   ├── ProductCard.jsx
@@ -143,6 +144,7 @@ kr5-react-shop/
 
 ## Основные компоненты
 
+- `Footer` — общий подвал с информацией об учебном проекте из КР №4.
 - `Header` — навигация, счётчик корзины, избранное и переключатель темы.
 - `CatalogControls` — поиск, выбор категории и сортировки.
 - `ProductList` — сетка карточек и пустое состояние.

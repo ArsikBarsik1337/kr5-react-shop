@@ -1,4 +1,3 @@
-import { categories } from '../data/categories';
 import { Box, Button, Paper, Stack, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 
@@ -27,9 +26,6 @@ function HomePage() {
         </Box>
         <img src={import.meta.env.BASE_URL + 'images/banner.webp'} alt="" width="679" height="452" />
       </Paper>
-      <Stack component="nav" aria-label="Категории товаров" direction="row" spacing={1} useFlexGap sx={{ mt: 3, flexWrap: 'wrap' }}>
-        {categories.map((category) => <Button key={category.id} component={Link} to={'/category/' + category.id} variant="outlined">{category.title}</Button>)}
-      </Stack>
     </main>
   );
 }

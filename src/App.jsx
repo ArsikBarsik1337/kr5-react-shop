@@ -2,6 +2,7 @@ import { Route, Routes, useLocation } from 'react-router-dom';
 import './App.css';
 import ShopProvider from './context/ShopProvider';
 import Header from './components/Header';
+import Footer from './components/Footer';
 import CartPage from './pages/CartPage';
 import CatalogPage from './pages/CatalogPage';
 import HomePage from './pages/HomePage';
@@ -26,6 +27,7 @@ function App() {
           <Route path="/cart" element={<CartPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        <Footer />
       </div>
     </ShopProvider>
   );

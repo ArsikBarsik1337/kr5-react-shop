@@ -1,4 +1,6 @@
 .app {
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   color: var(--color-text);
   background-color: var(--color-bg);
@@ -26,6 +28,7 @@
 }
 
 .app-main {
+  flex: 1;
   padding-block: 32px;
 }
 
@@ -485,4 +488,24 @@
 
 .MuiCardContent-root {
   min-width: 0;
+}
+
+.site-footer {
+  padding-block: 24px;
+  border-top: 1px solid var(--color-border);
+  border-radius: 15px 15px 0 0;
+  background-color: var(--color-surface);
+}
+
+.site-footer__inner {
+  display: grid;
+  gap: 8px;
+  width: calc(100% - 32px);
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .site-footer__inner {
+    width: calc(100% - 48px);
+  }
 }
