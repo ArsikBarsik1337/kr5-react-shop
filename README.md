@@ -90,6 +90,7 @@ kr5-react-shop/
 │   ├── components/
 │   │   ├── CartSummary.jsx
 │   │   ├── CatalogControls.jsx
+│   │   ├── Footer.jsx
 │   │   ├── FormField.jsx
 │   │   ├── Header.jsx
 │   │   ├── ProductCard.jsx
@@ -143,6 +144,7 @@ kr5-react-shop/
 
 ## Основные компоненты
 
+- `Footer` — общий подвал с информацией об учебном проекте из КР №4.
 - `Header` — навигация, счётчик корзины, избранное и переключатель темы.
 - `CatalogControls` — поиск, выбор категории и сортировки.
 - `ProductList` — сетка карточек и пустое состояние.
@@ -175,7 +177,3 @@ kr5-react-shop/
 ## GitHub Pages
 
 https://arsikbarsik1337.github.io/kr5-react-shop/
-
-В Settings → Pages → Build and deployment выбрать Source → GitHub Actions. Workflow .github/workflows/deploy.yml устанавливает зависимости, проверяет код, собирает проект и публикует dist при push в feature/react-start. Также доступен ручной запуск из Actions.
-
-Изменения из feature/kr5 нужно отправить на GitHub и слить Pull Request в feature/react-start. После успешного завершения workflow проверить главную страницу, каталог, фотографии и обновление страницы товара.

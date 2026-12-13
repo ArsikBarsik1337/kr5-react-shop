@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Alert, Button, Checkbox, FormControlLabel, Pagination, Stack, Typography } from '@mui/material';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Alert, Checkbox, FormControlLabel, Pagination, Stack, Typography } from '@mui/material';
 import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
 import ShopStatus from '../components/ShopStatus';
@@ -48,15 +48,6 @@ function CatalogPage({ favoritesOnly = false }) {
       <Stack spacing={3}>
         <Typography variant="h4" component="h2">{title}</Typography>
         <Typography aria-live="polite">Найдено товаров — {visibleProducts.length}</Typography>
-        {!favoritesOnly && (
-          <Stack component="nav" direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }} aria-label="Категории товаров">
-            <Button component={Link} to="/catalog" variant={!category ? 'contained' : 'outlined'}>Все товары</Button>
-            {categories.map((item) => (
-              <Button key={item.id} component={Link} to={'/category/' + item.id}
-                variant={item.id === categoryId ? 'contained' : 'outlined'}>{item.title}</Button>
-            ))}
-          </Stack>
-        )}
         <CatalogControls
           searchQuery={searchQuery}
           selectedCategory={favoritesOnly ? favoriteCategory : category ? category.title : 'all'}
