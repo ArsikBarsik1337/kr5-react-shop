@@ -177,7 +177,3 @@ kr5-react-shop/
 ## GitHub Pages
 
 https://arsikbarsik1337.github.io/kr5-react-shop/
-
-В Settings → Pages → Build and deployment выбрать Source → GitHub Actions. Workflow .github/workflows/deploy.yml устанавливает зависимости, проверяет код, собирает проект и публикует dist при push в feature/react-start. Также доступен ручной запуск из Actions.
-
-Изменения из feature/kr5 нужно отправить на GitHub и слить Pull Request в feature/react-start. После успешного завершения workflow проверить главную страницу, каталог, фотографии и обновление страницы товара.
