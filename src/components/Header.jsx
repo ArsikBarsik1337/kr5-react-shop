@@ -1,3 +1,5 @@
+import { useThemeMode } from '../theme/ThemeModeContext';
+import { useShop } from '../context/ShopContext';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import {
   AppBar,
@@ -10,17 +12,17 @@ import {
 import { NavLink } from 'react-router-dom';
 
 function Header() {
-  const getButtonVariant = ({ isActive }) => (isActive ? 'contained' : 'text');
-
+  const { mode, toggleTheme } = useThemeMode();
+  const { totals, favorites } = useShop();
   return (
-    <AppBar position="static">
-      <Toolbar sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
+    <AppBar position="static" sx={{ background: 'linear-gradient(135deg, #0d121b, #171f2d 55%, #344760)' }}>
+      <Toolbar sx={{ display: 'flex', gap: { xs: 1, md: 2 }, py: 1, flexWrap: 'wrap' }}>
         <Box sx={{ flexGrow: 1 }}>
           <Typography variant="h6" component="h1">
-            React Shop
+            Магазин Жучков
           </Typography>
           <Typography variant="body2" sx={{ opacity: 0.85 }}>
-            Учебный интернет-магазин на React
+            Диктофоны, микрофоны и детекторы
           </Typography>
         </Box>
 
@@ -29,7 +31,7 @@ function Header() {
           to="/"
           end
           color="inherit"
-          variant={getButtonVariant}
+          variant="text"
         >
           Главная
         </Button>
@@ -38,7 +40,7 @@ function Header() {
           component={NavLink}
           to="/catalog"
           color="inherit"
-          variant={getButtonVariant}
+          variant="text"
         >
           Каталог
         </Button>
@@ -47,23 +49,31 @@ function Header() {
           component={NavLink}
           to="/order"
           color="inherit"
-          variant={getButtonVariant}
+          variant="text"
         >
           Заявка
+        </Button>
+
+        <Button component={NavLink} to="/favorites" color="inherit">
+          Избранное ({favorites.length})
         </Button>
 
         <Button
           component={NavLink}
           to="/cart"
           color="inherit"
-          variant={getButtonVariant}
+          variant="text"
           startIcon={
-            <Badge badgeContent={0} color="secondary">
+            <Badge badgeContent={totals.units} color="secondary">
               <ShoppingCartIcon />
             </Badge>
           }
         >
           Корзина
+        </Button>
+        <Button color="inherit" variant="outlined" onClick={toggleTheme}
+          aria-label="Тёмная тема" aria-pressed={mode === 'dark'}>
+          {mode === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
         </Button>
       </Toolbar>
     </AppBar>

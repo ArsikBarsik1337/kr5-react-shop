@@ -25,6 +25,7 @@ function FormField({
       helperText={error || ' '}
       fullWidth
       multiline={as === 'textarea'}
+      slotProps={{ htmlInput: { maxLength: as === 'textarea' ? 500 : 150 } }}
       rows={as === 'textarea' ? 4 : undefined}
     />
   );

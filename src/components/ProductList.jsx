@@ -13,13 +13,13 @@ function ProductList({ products, onAddToCart }) {
   return (
     <Box component="section" aria-labelledby="products-title">
       <Typography id="products-title" variant="h5" component="h2" gutterBottom>
-        Каталог товаров
+        Товары
       </Typography>
 
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+          gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' },
           gap: 3
         }}
       >

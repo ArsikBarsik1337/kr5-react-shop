@@ -1,3 +1,8 @@
+import ProductRating from '../components/ProductRating';
+import { MAX_QUANTITY } from '../utils/cartUtils';
+import { useShop } from '../context/ShopContext';
+import { categories } from '../data/categories';
+import { getDiscountedPrice } from '../utils/productUtils';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../api/productsApi';
@@ -15,6 +20,7 @@ import {
 } from '@mui/material';
 
 function ProductPage() {
+  const { addToCart, favorites, toggleFavorite, cart } = useShop();
   const { productId } = useParams();
 
   const [product, setProduct] = useState(null);
@@ -108,13 +114,13 @@ function ProductPage() {
         ← Назад в каталог
       </Button>
 
-      <Card sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '360px 1fr' } }}>
+      <Card sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '360px minmax(0, 1fr)' } }}>
         {product.image && (
           <CardMedia
             component="img"
             image={product.image}
             alt={product.title}
-            sx={{ height: { xs: 240, md: '100%' }, objectFit: 'cover' }}
+            sx={{ height: { xs: 240, md: '100%' }, objectFit: 'contain' }}
           />
         )}
 
@@ -123,26 +129,37 @@ function ProductPage() {
             {product.title}
           </Typography>
 
-          <Typography color="text.secondary" sx={{ mb: 2 }}>
+          <Typography color="text.secondary" sx={{ mb: 2, flexWrap: 'wrap' }}>
             {product.description}
           </Typography>
 
-          <Stack direction="row" spacing={1} useFlexGap flexWrap="wrap" sx={{ mb: 2 }}>
-            <Chip label={product.category} variant="outlined" />
+          <Stack direction="row" spacing={1} useFlexGap sx={{ mb: 2 }}>
+            <Chip component={Link} clickable to={'/category/' + categories.find((item) => item.title === product.category).id} label={product.category} variant="outlined" />
             <Chip
               label={product.isAvailable ? 'В наличии' : 'Нет в наличии'}
               color={product.isAvailable ? 'success' : 'default'}
             />
-            <Chip label={`Рейтинг ${product.rating}`} color="secondary" variant="outlined" />
+            {product.discountPercent > 0 && <Chip label={`−${product.discountPercent}%`} size="small" />}
+          {product.isNew && <Chip label="Новинка" size="small" />}
           </Stack>
 
+          <ProductRating value={product.rating} />
+
           <Typography variant="h5" component="p" sx={{ mb: 2 }}>
-            {product.price.toLocaleString('ru-RU')} руб.
+            {getDiscountedPrice(product).toLocaleString('ru-RU')} руб.
           </Typography>
 
-          <Button component={Link} to="/order" variant="contained">
+          {product.discountPercent > 0 && <Typography component="s" color="text.secondary">{product.price.toLocaleString('ru-RU')} руб.</Typography>}
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 2 }}>
+          <Button variant="contained" onClick={() => addToCart(product)}
+            disabled={!product.isAvailable || (cart.find((item) => item.id === product.id)?.quantity || 0) >= MAX_QUANTITY}>В корзину</Button>
+          <Button variant="outlined" aria-pressed={favorites.includes(product.id)} onClick={() => toggleFavorite(product.id)}>
+            {favorites.includes(product.id) ? 'В избранном' : 'В избранное'}
+          </Button>
+          <Button component={Link} to="/order" variant="outlined">
             Оставить заявку
           </Button>
+          </Stack>
         </CardContent>
       </Card>
     </Stack>

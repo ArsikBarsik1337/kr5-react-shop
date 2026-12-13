@@ -1,3 +1,4 @@
+import { categories } from '../data/categories';
 import {
   Box,
   FormControl,
@@ -48,9 +49,9 @@ function CatalogControls({
           onChange={(event) => onCategoryChange(event.target.value)}
         >
           <MenuItem value="all">Все категории</MenuItem>
-          <MenuItem value="kitchen">Кухня</MenuItem>
-          <MenuItem value="home">Дом</MenuItem>
-          <MenuItem value="electronics">Электроника</MenuItem>
+          {categories.map((category) => (
+            <MenuItem key={category.id} value={category.title}>{category.title}</MenuItem>
+          ))}
         </Select>
       </FormControl>
 
