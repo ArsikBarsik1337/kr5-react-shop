@@ -1,4 +1,4 @@
-const PRODUCTS_URL = '/products.json';
+const PRODUCTS_URL = import.meta.env.BASE_URL + 'products.json';
 
 async function requestJson(url, options = {}) {
   const response = await fetch(url, options);
@@ -20,7 +20,12 @@ export async function getProducts(options = {}) {
       && product.rating >= 0 && product.rating <= 5)))) {
     throw new Error('Неверный формат каталога.');
   }
-  return products;
+  return products.map((product) => ({
+    ...product,
+    image: product.image?.startsWith('/images/')
+      ? import.meta.env.BASE_URL + product.image.slice(1)
+      : product.image
+  }));
 }
 
 export async function getProductById(productId, options = {}) {

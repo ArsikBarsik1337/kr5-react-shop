@@ -76,6 +76,11 @@ npm run dev
 
 ```text
 kr5-react-shop/
+├── .github/
+│   └── workflows/
+│       └── deploy.yml
+├── scripts/
+│   └── prepare-pages.mjs
 ├── public/
 │   ├── images/
 │   └── products.json
@@ -163,8 +168,14 @@ kr5-react-shop/
 10. Переключить тему в шапке, открыть каталог, товар, корзину и форму. Перезагрузить страницу и проверить восстановление темы.
 11. Сравнить рейтинг в каталоге и на странице товара. Значение должно совпадать с rating в public/products.json.
 
-Для публикации на статическом хостинге требуется перенаправление неизвестных путей на index.html для BrowserRouter.
+При сборке используется базовый путь /kr5-react-shop/. BrowserRouter, JSON и изображения учитывают этот путь. В режиме разработки базовый путь — /.
 
-## Github Pages
+После сборки scripts/prepare-pages.mjs копирует index.html в 404.html. Это позволяет GitHub Pages отобразить React-приложение при прямом открытии вложенного маршрута. При этом HTTP-статус первого документа такого маршрута остаётся 404.
 
-https://arsikbarsik1337.github.io/kr5-react-shop
+## GitHub Pages
+
+https://arsikbarsik1337.github.io/kr5-react-shop/
+
+В Settings → Pages → Build and deployment выбрать Source → GitHub Actions. Workflow .github/workflows/deploy.yml устанавливает зависимости, проверяет код, собирает проект и публикует dist при push в feature/react-start. Также доступен ручной запуск из Actions.
+
+Изменения из feature/kr5 нужно отправить на GitHub и слить Pull Request в feature/react-start. После успешного завершения workflow проверить главную страницу, каталог, фотографии и обновление страницы товара.

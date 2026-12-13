@@ -25,7 +25,7 @@ function HomePage() {
             </Button>
           </Stack>
         </Box>
-        <img src="/images/banner.webp" alt="" width="679" height="452" />
+        <img src={import.meta.env.BASE_URL + 'images/banner.webp'} alt="" width="679" height="452" />
       </Paper>
       <Stack component="nav" aria-label="Категории товаров" direction="row" spacing={1} useFlexGap sx={{ mt: 3, flexWrap: 'wrap' }}>
         {categories.map((category) => <Button key={category.id} component={Link} to={'/category/' + category.id} variant="outlined">{category.title}</Button>)}
